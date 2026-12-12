@@ -4,14 +4,14 @@
 #      ./install.sh --uninstall
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
-APP="$HOME/.local/share/compresor-peliculas"
+APP="$HOME/.local/share/compresor-video"
 BIN="$HOME/.local/bin"
-DESKTOP="$HOME/.local/share/applications/compresor-peliculas.desktop"
-ICON="$HOME/.local/share/icons/hicolor/256x256/apps/compresor-peliculas.png"
+DESKTOP="$HOME/.local/share/applications/compresor-video.desktop"
+ICON="$HOME/.local/share/icons/hicolor/256x256/apps/compresor-video.png"
 
 if [ "$1" = "--uninstall" ]; then
-    rm -rf "$APP" "$BIN/compresor-peliculas" "$DESKTOP" "$ICON"
-    echo "Desinstalado. (Tu historial sigue en ~/.config/compresor-peliculas)"
+    rm -rf "$APP" "$BIN/compresor-video" "$DESKTOP" "$ICON"
+    echo "Desinstalado. (Tu historial sigue en ~/.config/compresor-video)"
     exit 0
 fi
 
@@ -28,9 +28,9 @@ fi
 
 mkdir -p "$APP" "$BIN" "$(dirname "$DESKTOP")" "$(dirname "$ICON")"
 rm -rf "${APP:?}"/*
-cp -r "$HERE/compresor-peliculas/." "$APP/"
-ln -sf "$APP/compresor-peliculas" "$BIN/compresor-peliculas"
-sed "s|^Exec=.*|Exec=$APP/compresor-peliculas|" "$HERE/compresor-peliculas.desktop" > "$DESKTOP"
+cp -r "$HERE/compresor-video/." "$APP/"
+ln -sf "$APP/compresor-video" "$BIN/compresor-video"
+sed "s|^Exec=.*|Exec=$APP/compresor-video|" "$HERE/compresor-video.desktop" > "$DESKTOP"
 cp "$HERE/icon.png" "$ICON"
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$(dirname "$DESKTOP")" || true
-echo "Instalado. Búscalo como \"Compresor de películas\" en el menú de aplicaciones."
+echo "Instalado. Búscalo como \"Compresor de vídeo\" en el menú de aplicaciones."

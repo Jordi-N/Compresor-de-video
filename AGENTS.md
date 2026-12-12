@@ -1,6 +1,6 @@
-# Compresor de películas — agent rules
+# Compresor de vídeo — agent rules
 
-Desktop app that re-encodes a movie library to H.265 10-bit without visible quality loss. Runs on Windows 11 and Linux.
+Desktop app that re-encodes movies and TV series to H.265 10-bit without visible quality loss. Runs on Windows 11 and Linux.
 
 ## Layout
 

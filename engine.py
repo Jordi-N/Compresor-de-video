@@ -20,12 +20,18 @@ EXE = ".exe" if IS_WINDOWS else ""
 
 def _app_dir():
     if IS_WINDOWS:
-        return os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "CompresorPeliculas")
+        return os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "CompresorVideo")
     base = os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config")
-    return os.path.join(base, "compresor-peliculas")
+    return os.path.join(base, "compresor-video")
 
 
 APP_DIR = _app_dir()
+_OLD_APP_DIR = os.path.join(os.path.dirname(APP_DIR), "CompresorPeliculas")  # nombre anterior del programa
+if IS_WINDOWS and not os.path.exists(APP_DIR) and os.path.isdir(_OLD_APP_DIR):
+    try:
+        os.rename(_OLD_APP_DIR, APP_DIR)   # conserva historial y ajustes
+    except OSError:
+        pass
 HISTORY_FILE = os.path.join(APP_DIR, "historial.json")
 SETTINGS_FILE = os.path.join(APP_DIR, "ajustes.json")
 
@@ -141,7 +147,7 @@ def save_json(path, data):
 
 
 class History:
-    """Listado de películas ya comprimidas. Clave = ruta normalizada."""
+    """Listado de vídeos ya comprimidos. Clave = ruta normalizada."""
 
     def __init__(self):
         self.items = load_json(HISTORY_FILE, {})
@@ -420,7 +426,7 @@ class Cancelled(Exception):
 
 
 class Compressor:
-    """Comprime una película. on_progress(pct, speed, eta_seg) se llama durante la codificación."""
+    """Comprime un vídeo. on_progress(pct, speed, eta_seg) se llama durante la codificación."""
 
     def __init__(self, path, settings, chain, info, on_progress, on_status):
         self.path = path

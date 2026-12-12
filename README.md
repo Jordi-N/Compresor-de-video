@@ -1,8 +1,8 @@
-# Compresor de películas
+# Compresor de vídeo
 
-![Compresor de películas](docs/screenshot.png)
+![Compresor de vídeo](docs/screenshot.png)
 
-Desktop app for Windows 11 and Linux that shrinks a movie library without visible quality loss. It re-encodes the video to H.265 10-bit on the GPU and keeps every audio track, subtitle, chapter and attachment. It replaces an older command-line script.
+Desktop app for Windows 11 and Linux that shrinks movies and TV series without visible quality loss. It re-encodes the video to H.265 10-bit on the GPU and keeps every audio track, subtitle, chapter and attachment. It replaces an older command-line script.
 
 - **UI:** PySide6 with [Fluent Widgets](https://github.com/zhiyiYo/PyQt-Fluent-Widgets). It follows the system light/dark theme live, with Mica on Windows 11.
 - **Encoding:** [FFmpeg](https://ffmpeg.org) with NVIDIA NVENC, Intel Quick Sync, VAAPI (Linux) or the CPU (x265), tried in that order.
@@ -10,10 +10,10 @@ Desktop app for Windows 11 and Linux that shrinks a movie library without visibl
 
 ## What it does
 
-- Lists every video in a folder and its subfolders, with checkboxes, per-movie progress and the time left.
-- Keeps a history, so a movie is never compressed twice, even after new ones are added.
+- Lists every video in a folder and its subfolders (movies or series), with checkboxes, per-movie progress and the time left.
+- Keeps a history, so a video is never compressed twice, even after new ones are added.
 - Keeps the original file when the compressed version is not smaller, or when the output fails to verify.
-- Sets the movie title to the file name, removing titles such as `www.example.com`.
+- Sets the title to the file name, removing titles such as `www.example.com`.
 - Removes ads like `[www.example.com][uploader]` from audio and subtitle track names.
 - Makes Castilian Spanish the default audio track. Latin American Spanish and all other tracks are kept.
 - Keeps HDR10. Dolby Vision profile 8 movies keep their metadata on every frame, and the app checks this before replacing the file.
@@ -36,7 +36,7 @@ At the same size, H.265 10-bit came out about a third smaller than the H.264 the
 
 ### Windows
 
-Download `compresor-peliculas-windows-x64.zip` from [Releases](https://github.com/Jordi-N/Compresor-de-peliculas/releases/latest), extract it and run `Compresor de peliculas.exe`. FFmpeg, dovi_tool and MKVToolNix are included. The executable is not code-signed, so SmartScreen may warn: choose «Más información» → «Ejecutar de todas formas».
+Download `compresor-video-windows-x64.zip` from [Releases](https://github.com/Jordi-N/Compresor-de-video/releases/latest), extract it and run `Compresor de video.exe`. FFmpeg, dovi_tool and MKVToolNix are included. The executable is not code-signed, so SmartScreen may warn: choose «Más información» → «Ejecutar de todas formas».
 
 ### Linux
 
@@ -47,12 +47,12 @@ sudo apt install ffmpeg mkvtoolnix          # Debian / Ubuntu
 sudo dnf install ffmpeg mkvtoolnix          # Fedora (FFmpeg from RPM Fusion)
 sudo pacman -S ffmpeg mkvtoolnix-cli        # Arch
 
-tar xzf compresor-peliculas-linux-x64.tar.gz
-cd compresor-peliculas-linux-x64
+tar xzf compresor-video-linux-x64.tar.gz
+cd compresor-video-linux-x64
 ./install.sh                                # into ~/.local, no sudo
 ```
 
-It appears as «Compresor de películas» in the application menu. Remove it with `./install.sh --uninstall`. dovi_tool is included. NVIDIA needs the proprietary driver; AMD and Intel use VAAPI (`VAAPI_DEVICE` overrides `/dev/dri/renderD128`).
+It appears as «Compresor de vídeo» in the application menu. Remove it with `./install.sh --uninstall`. dovi_tool is included. NVIDIA needs the proprietary driver; AMD and Intel use VAAPI (`VAAPI_DEVICE` overrides `/dev/dri/renderD128`).
 
 ### From source
 
@@ -95,15 +95,15 @@ To build locally:
 
 ```sh
 python scripts/get_tools.py
-pyinstaller --noconfirm packaging/compresor-peliculas.spec
+pyinstaller --noconfirm packaging/compresor-video.spec
 ```
 
 ## Data
 
 | File | Windows | Linux |
 |---|---|---|
-| History | `%APPDATA%\CompresorPeliculas\historial.json` | `~/.config/compresor-peliculas/historial.json` |
-| Settings | `%APPDATA%\CompresorPeliculas\ajustes.json` | `~/.config/compresor-peliculas/ajustes.json` |
+| History | `%APPDATA%\CompresorVideo\historial.json` | `~/.config/compresor-video/historial.json` |
+| Settings | `%APPDATA%\CompresorVideo\ajustes.json` | `~/.config/compresor-video/ajustes.json` |
 
 The history is keyed by file path. Compressed files also carry the comment `multimedia-utils-py`, the same marker the old script wrote, so they are recognised even without the history. The old script's `multimedia_utils.json` can be imported from the **Historial** page.
 

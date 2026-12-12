@@ -1,12 +1,12 @@
 # -*- mode: python ; coding: utf-8 -*-
-# Construir:  pyinstaller --noconfirm packaging/compresor-peliculas.spec
+# Construir:  pyinstaller --noconfirm packaging/compresor-video.spec
 # Antes:      python scripts/get_tools.py   (mete ffmpeg / dovi_tool / MKVToolNix en ./herramientas)
 import os
 import sys
 
 ROOT = os.path.abspath(os.path.join(SPECPATH, ".."))
 WIN = sys.platform == "win32"
-NAME = "Compresor de peliculas" if WIN else "compresor-peliculas"
+NAME = "Compresor de video" if WIN else "compresor-video"
 
 binaries, datas = [], [(os.path.join(ROOT, "assets"), "assets")]
 tools = os.path.join(ROOT, "herramientas")

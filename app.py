@@ -15,7 +15,7 @@ from qfluentwidgets import (FluentWindow, NavigationItemPosition, FluentIcon as 
 
 import engine as E
 
-COLS = ["Película", "Tamaño", "Duración", "Vídeo", "Estado", "Progreso", "Resultado"]
+COLS = ["Título", "Tamaño", "Duración", "Vídeo", "Estado", "Progreso", "Resultado"]
 ST_PEND, ST_QUEUE, ST_RUN, ST_DONE, ST_ERR = "Pendiente", "En cola", "Comprimiendo", "Comprimida", "Error"
 
 
@@ -32,8 +32,8 @@ def keep_awake(on):
         import shutil
         if shutil.which("systemd-inhibit"):
             try:
-                _inhibitor = subprocess.Popen(["systemd-inhibit", "--what=idle:sleep", "--who=Compresor de películas",
-                                               "--why=Comprimiendo películas", "sleep", "infinity"],
+                _inhibitor = subprocess.Popen(["systemd-inhibit", "--what=idle:sleep", "--who=Compresor de vídeo",
+                                               "--why=Comprimiendo vídeos", "sleep", "infinity"],
                                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             except OSError:
                 _inhibitor = None
@@ -180,12 +180,12 @@ class MainWindow(FluentWindow):
         self.build_history_page()
         self.build_settings_page()
 
-        self.addSubInterface(self.movies_page, FIF.MOVIE, "Películas")
+        self.addSubInterface(self.movies_page, FIF.VIDEO, "Vídeos")
         self.addSubInterface(self.history_page, FIF.HISTORY, "Historial")
         self.addSubInterface(self.settings_page, FIF.SETTING, "Ajustes", NavigationItemPosition.BOTTOM)
         self.stackedWidget.currentChanged.connect(lambda _: self.refresh_history())
 
-        self.setWindowTitle("Compresor de películas")
+        self.setWindowTitle("Compresor de vídeo")
         self.setWindowIcon(QIcon(resource(os.path.join("assets", "icon.ico") if os.name == "nt" else os.path.join("assets", "icon.png"))))
         self.resize(1240, 780)
         self.setMinimumSize(QSize(900, 560))
@@ -212,17 +212,17 @@ class MainWindow(FluentWindow):
     def save_settings(self):
         E.save_json(E.SETTINGS_FILE, self.settings)
 
-    # ------------------------------------------------------------------ página películas
+    # ------------------------------------------------------------------ página vídeos
     def build_movies_page(self):
         self.movies_page, lay = page("movies")
-        lay.addWidget(TitleLabel("Películas"))
+        lay.addWidget(TitleLabel("Vídeos"))
 
         # carpeta
         card = CardWidget()
         h = QHBoxLayout(card)
         h.setContentsMargins(16, 12, 16, 12)
         self.folder_edit = LineEdit()
-        self.folder_edit.setPlaceholderText("Carpeta de películas, p. ej. F:\\Multimedia\\peliculas")
+        self.folder_edit.setPlaceholderText("Carpeta de películas o series, p. ej. D:\\Películas")
         self.folder_edit.setText(self.settings["folder"])
         self.folder_edit.setClearButtonEnabled(True)
         self.folder_edit.returnPressed.connect(self.start_scan)
@@ -317,7 +317,7 @@ class MainWindow(FluentWindow):
 
     # ------------------------------------------------------------------ escaneo
     def pick_folder(self):
-        d = QFileDialog.getExistingDirectory(self, "Carpeta de películas", self.folder_edit.text() or "")
+        d = QFileDialog.getExistingDirectory(self, "Carpeta de vídeos", self.folder_edit.text() or "")
         if d:
             self.folder_edit.setText(os.path.normpath(d))
             self.start_scan()
@@ -498,7 +498,7 @@ class MainWindow(FluentWindow):
             if targets and E.MKVPROPEDIT and not self.running:
                 txt = "Arreglar título y audio (sin comprimir)"
                 if len(targets) > 1:
-                    txt += f" · {len(targets)} películas"
+                    txt += f" · {len(targets)} vídeos"
                 m.addAction(Action(FIF.EDIT, txt, triggered=lambda: self.fix_tags(targets)))
         m.exec(self.table.viewport().mapToGlobal(pos))
 
@@ -527,7 +527,7 @@ class MainWindow(FluentWindow):
         if fails:
             self.toast(f"Arregladas {ok_n}; fallaron: {', '.join(fails[:3])}", warn=True)
         else:
-            self.toast(f"Título y audio arreglados en {ok_n} película{'s' if ok_n != 1 else ''}")
+            self.toast(f"Título y audio arreglados en {ok_n} vídeo{'s' if ok_n != 1 else ''}")
 
     def set_pending(self, r):
         self.history.remove(r["key"])
@@ -561,7 +561,7 @@ class MainWindow(FluentWindow):
         marked = [r for r in self.rows if r["checked"] and r["state"] != ST_DONE]
         done = len(self.rows) - len(pend)
         self.summary.setText(f"{len(marked)} marcadas para comprimir · {E.human_size(sum(r['size'] for r in marked))}")
-        self.sub.setText(f"{len(self.rows)} películas · {done} ya comprimidas · {len(pend)} pendientes")
+        self.sub.setText(f"{len(self.rows)} vídeos · {done} ya comprimidos · {len(pend)} pendientes")
         self.start_btn.setEnabled(bool(marked))
 
     # ------------------------------------------------------------------ cola
@@ -708,7 +708,7 @@ class MainWindow(FluentWindow):
     def build_history_page(self):
         self.history_page, lay = page("history")
         lay.addWidget(TitleLabel("Historial"))
-        d = BodyLabel("Las películas de esta lista no se vuelven a comprimir, aunque escanees de nuevo. "
+        d = BodyLabel("Los vídeos de esta lista no se vuelven a comprimir, aunque escanees de nuevo. "
                       "Quita una para que vuelva a quedar pendiente.")
         d.setWordWrap(True)
         lay.addWidget(d)
@@ -724,7 +724,7 @@ class MainWindow(FluentWindow):
         h.addWidget(rm)
         lay.addLayout(h)
         self.hist = TableWidget()
-        cols = ["Película", "Fecha", "Antes", "Después", "Ahorro", "Encoder / origen"]
+        cols = ["Título", "Fecha", "Antes", "Después", "Ahorro", "Encoder / origen"]
         self.hist.setColumnCount(len(cols))
         self.hist.setHorizontalHeaderLabels(cols)
         self.hist.verticalHeader().hide()
@@ -761,7 +761,7 @@ class MainWindow(FluentWindow):
             self.hist.setItem(i, 4, item(pct, R))
             enc = h.get("encoder") or h.get("origen", "")
             self.hist.setItem(i, 5, item(enc + (" · Dolby Vision" if h.get("dolby") else "")))
-        self.hist_total.setText(f"{len(items)} películas · {E.human_size(saved)} ahorrados en total")
+        self.hist_total.setText(f"{len(items)} vídeos · {E.human_size(saved)} ahorrados en total")
 
     def remove_history(self):
         keys = {self.hist.item(i.row(), 0).data(Qt.UserRole) for i in self.hist.selectedIndexes()}
@@ -783,7 +783,7 @@ class MainWindow(FluentWindow):
         if f:
             n = self.history.import_legacy(f)
             self.refresh_history()
-            self.toast(f"{n} películas importadas al historial.")
+            self.toast(f"{n} vídeos importados al historial.")
             if not self.running and self.rows:
                 self.start_scan()
 
@@ -872,7 +872,7 @@ class MainWindow(FluentWindow):
     def closeEvent(self, e):
         if self.running:
             box = MessageBox("¿Detener la compresión?",
-                             "Se está comprimiendo una película. Si cierras, se borra el archivo a medias "
+                             "Se está comprimiendo un vídeo. Si cierras, se borra el archivo a medias "
                              "y el original queda intacto.", self)
             box.yesButton.setText("Cerrar")
             box.cancelButton.setText("Seguir comprimiendo")
@@ -950,10 +950,10 @@ class ThemeFollower:
 
 if __name__ == "__main__":
     if os.name == "nt":
-        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("compresor.peliculas")
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("compresor.video")
     app = QApplication(sys.argv)
-    app.setApplicationName("Compresor de películas")
-    app.setDesktopFileName("compresor-peliculas")
+    app.setApplicationName("Compresor de vídeo")
+    app.setDesktopFileName("compresor-video")
     setTheme(system_theme())
     setThemeColor("#0078D4")
     w = MainWindow()
