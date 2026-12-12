@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Compresor de películas
+GenericName=Compresor de vídeo
+Comment=Reduce el tamaño de tus películas sin perder calidad
+Exec=compresor-peliculas
+Icon=compresor-peliculas
+Terminal=false
+Categories=AudioVideo;Video;
+Keywords=video;ffmpeg;hevc;h265;compresor;peliculas;dolby;
+StartupWMClass=compresor-peliculas
