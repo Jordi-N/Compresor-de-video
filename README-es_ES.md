@@ -61,7 +61,7 @@ Los valores de audio (MP3 VBR V2, AAC 192 kbps, Opus 128 kbps) y de animaciones 
 
 ### Windows
 
-Descarga `gestor-multimedia-X.Y.Z-windows-x64-setup.exe` de [Releases](https://github.com/Jordi-N/Compresor-de-video/releases/latest) y ejecútalo. Se instala para tu usuario, sin permisos de administrador, y se actualiza sola desde **Ajustes › Actualizaciones**. Incluye FFmpeg, dovi_tool y MKVToolNix.
+Descarga `gestor-multimedia-X.Y.Z-windows-x64-setup.exe` de [Releases](https://github.com/Jordi-N/Gestor-multimedia/releases/latest) y ejecútalo. Se instala para tu usuario, sin permisos de administrador, y se actualiza sola desde **Ajustes › Actualizaciones**. Incluye FFmpeg, dovi_tool y MKVToolNix.
 
 Alternativa portable: `gestor-multimedia-X.Y.Z-windows-x64-portable.zip`. Descomprímelo donde quieras y abre `Gestor multimedia.exe`. Avisa cuando hay una versión nueva, pero no se actualiza sola.
 

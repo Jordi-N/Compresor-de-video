@@ -13,7 +13,7 @@ from app import __version__
 from app.i18n import tr
 from .system import IS_WINDOWS, NO_WINDOW
 
-REPO = "Jordi-N/Compresor-de-video"
+REPO = "Jordi-N/Gestor-multimedia"
 API = f"https://api.github.com/repos/{REPO}/releases/latest"
 LINUX_APP = os.path.join(os.path.expanduser("~"), ".local", "share", "gestor-multimedia")
 

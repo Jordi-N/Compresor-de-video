@@ -61,7 +61,7 @@ The audio defaults (MP3 VBR V2, AAC 192 kbps, Opus 128 kbps) and animation defau
 
 ### Windows
 
-Download `gestor-multimedia-X.Y.Z-windows-x64-setup.exe` from [Releases](https://github.com/Jordi-N/Compresor-de-video/releases/latest) and run it. It installs for the current user, without administrator rights, and updates itself from **Settings › Updates**. FFmpeg, dovi_tool and MKVToolNix are included.
+Download `gestor-multimedia-X.Y.Z-windows-x64-setup.exe` from [Releases](https://github.com/Jordi-N/Gestor-multimedia/releases/latest) and run it. It installs for the current user, without administrator rights, and updates itself from **Settings › Updates**. FFmpeg, dovi_tool and MKVToolNix are included.
 
 Portable alternative: `gestor-multimedia-X.Y.Z-windows-x64-portable.zip`. Extract it anywhere and run `Gestor multimedia.exe`. It tells you when there is a new version but does not update itself.
 
