@@ -2,6 +2,9 @@ English · [Español](CHANGELOG-es_ES.md)
 
 # Changelog
 
+# 2.1.0
+- Next to each page's title you see the space saved since you started using the app; hover it to see videos, images and audio separately. It counts files replaced by a smaller one (web copies and conversions to a new file save nothing) and does not go down when you remove a video from the history. It starts with what the videos in your history already saved
+
 # 2.0.1
 - The repository is now called Gestor-multimedia. The app looks for updates there, and the installer and README link to it. Links to the old name still redirect
 

@@ -3,20 +3,20 @@ import os
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QHBoxLayout, QWidget
-from qfluentwidgets import (FluentIcon as FIF, SwitchButton, ComboBox, PushButton, TitleLabel, CaptionLabel, SpinBox,
+from qfluentwidgets import (FluentIcon as FIF, SwitchButton, ComboBox, PushButton, CaptionLabel, SpinBox,
                             ScrollArea)
 
 from app import __version__
 from app import core as E
 from app.i18n import tr
-from .common import page, section, setting_row
+from .common import page, section, setting_row, title_row
 
 
 class SettingsMixin:
     # ------------------------------------------------------------------ ajustes
     def build_settings_page(self):
         inner, lay = page("settingsInner")
-        lay.addWidget(TitleLabel(tr("Ajustes")))
+        lay.addLayout(title_row(tr("Ajustes"), self.saved_badges))
         s = self.settings
         lay.addWidget(section(tr("Vídeo")))
 

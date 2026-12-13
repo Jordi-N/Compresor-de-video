@@ -171,6 +171,10 @@ EN = {
     "Ahorro": "Saved",
     "Encoder / origen": "Encoder / source",
     "{n} vídeos · {size} ahorrados en total": "{n} videos · {size} saved in total",
+    # window.py
+    "{size} ahorrados": "{size} saved",
+    "Espacio ahorrado desde que usas la app\nVídeos: {videos}\nImágenes: {images}\nAudio: {audio}":
+    "Space saved since you started using the app\nVideos: {videos}\nImages: {images}\nAudio: {audio}",
     "Selecciona primero alguna fila.": "Select a row first.",
     "JSON del script antiguo (multimediaUtils.json, comprimir.json…)": "Old script JSON (multimediaUtils.json, comprimir.json…)",
     "{n} vídeos importados al historial.": "{n} videos imported into the history.",

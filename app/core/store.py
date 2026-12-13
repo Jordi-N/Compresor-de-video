@@ -24,6 +24,8 @@ for _old in (("CompresorVideo", "CompresorPeliculas") if IS_WINDOWS else ("compr
             pass
 HISTORY_FILE = os.path.join(APP_DIR, "historial.json")
 SETTINGS_FILE = os.path.join(APP_DIR, "ajustes.json")
+SAVINGS_FILE = os.path.join(APP_DIR, "ahorro.json")
+SAVING_KINDS = ("videos", "images", "audio")
 
 DEFAULT_SETTINGS = {
     "folder": "",
@@ -126,6 +128,36 @@ class History:
         if added:
             self.save()
         return added
+
+
+def history_saved(items):
+    """Bytes que ahorraron los vídeos del historial comprimidos con la app (los del script antiguo no guardan tamaños)."""
+    return sum(h["original"] - h["nuevo"] for h in items.values()
+               if not h.get("alias") and h.get("resultado") == "ok" and h.get("original") and h.get("nuevo"))
+
+
+class Savings:
+    """Espacio ahorrado desde siempre, por tipo. Solo cuenta lo que reemplaza al original por un archivo más pequeño;
+    las copias nuevas (web, conversiones) no ahorran nada. No baja al quitar un vídeo del historial."""
+
+    def __init__(self, history_items):
+        data = load_json(SAVINGS_FILE, None)
+        if not isinstance(data, dict):
+            data = {"videos": history_saved(history_items)}     # primera vez: lo que ya consta en el historial
+        self.bytes = {k: int(data.get(k) or 0) for k in SAVING_KINDS}
+        if not os.path.exists(SAVINGS_FILE):
+            self.save()
+
+    def save(self):
+        save_json(SAVINGS_FILE, self.bytes)
+
+    def add(self, kind, original, new):
+        if new < original:
+            self.bytes[kind] += original - new
+            self.save()
+
+    def total(self):
+        return sum(self.bytes.values())
 
 
 def legacy_done(data):

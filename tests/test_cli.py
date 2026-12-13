@@ -13,6 +13,7 @@ pytestmark = pytest.mark.skipif(not (E.FFMPEG and E.FFPROBE), reason="ffmpeg no 
 @pytest.fixture(autouse=True)
 def own_data(tmp_path, monkeypatch):
     monkeypatch.setattr(store, "HISTORY_FILE", str(tmp_path / "historial.json"))
+    monkeypatch.setattr(store, "SAVINGS_FILE", str(tmp_path / "ahorro.json"))
     monkeypatch.setattr(E, "SETTINGS_FILE", str(tmp_path / "ajustes.json"))
 
 

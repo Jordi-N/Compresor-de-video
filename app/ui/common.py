@@ -7,7 +7,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QTableWidgetItem
 from qfluentwidgets import (BodyLabel, CaptionLabel, StrongBodyLabel, SimpleCardWidget, setTheme, setThemeColor, Theme,
-                            IconWidget)
+                            IconWidget, TitleLabel, FluentIcon as FIF)
 
 from app import core as E
 from app.i18n import tr
@@ -60,6 +60,32 @@ def page(name):
     lay.setContentsMargins(36, 28, 36, 24)
     lay.setSpacing(14)
     return w, lay
+
+
+class SavingsBadge(QWidget):
+    """Espacio ahorrado en total, a la derecha del título de la página. La ventana pone el texto."""
+
+    def __init__(self):
+        super().__init__()
+        h = QHBoxLayout(self)
+        h.setContentsMargins(0, 0, 0, 0)
+        h.setSpacing(8)
+        icon = IconWidget(FIF.SAVE)
+        icon.setFixedSize(16, 16)
+        self.label = StrongBodyLabel()
+        h.addWidget(icon)
+        h.addWidget(self.label)
+
+
+def title_row(text, badges):
+    """Título de página con el ahorro total a su altura, a la derecha. Añade la etiqueta a badges."""
+    h = QHBoxLayout()
+    h.addWidget(TitleLabel(text))
+    h.addStretch(1)
+    badge = SavingsBadge()
+    badges.append(badge)
+    h.addWidget(badge, 0, Qt.AlignVCenter)
+    return h
 
 
 def bar_item(*widgets):

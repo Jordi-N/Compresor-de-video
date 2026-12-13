@@ -4,14 +4,14 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QBrush
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QFileDialog, QHeaderView, QAbstractItemView
 from qfluentwidgets import (CheckBox, FluentIcon as FIF, TableWidget, PushButton, PrimaryPushButton, LineEdit, SwitchButton,
-                            ComboBox, ProgressBar, TitleLabel, BodyLabel, CaptionLabel, StrongBodyLabel, SimpleCardWidget,
+                            ComboBox, ProgressBar, BodyLabel, CaptionLabel, StrongBodyLabel, SimpleCardWidget,
                             RoundMenu, Action, SegmentedWidget, IndeterminateProgressRing, FlowLayout,
                             isDarkTheme)
 
 from app import core as E
 from app.i18n import tr
 from .common import ST_DONE, ST_ERR, ST_PEND, ST_QUEUE, ST_RUN
-from .common import COLS, ORIGIN_LABEL, bar_item, item, page, show_in_folder, table_card
+from .common import COLS, ORIGIN_LABEL, bar_item, item, page, show_in_folder, table_card, title_row
 from .dialogs import SizeDialog, TracksDialog
 from .threads import ScanThread
 
@@ -19,7 +19,7 @@ from .threads import ScanThread
 class VideosMixin:
     def build_movies_page(self):
         self.movies_page, lay = page("movies")
-        lay.addWidget(TitleLabel(tr("Vídeos")))
+        lay.addLayout(title_row(tr("Vídeos"), self.saved_badges))
 
         # carpeta
         card = SimpleCardWidget()

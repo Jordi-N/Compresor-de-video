@@ -40,6 +40,8 @@ class MainWindow(VideosMixin, QueueMixin, HistoryMixin, SettingsMixin, UpdatesMi
             saved["settings_version"] = 3
         self.settings = {**E.DEFAULT_SETTINGS, **saved}
         self.history = E.History()
+        self.savings = E.Savings(self.history.items)
+        self.saved_badges = []      # una por página, junto al título
         self.rows = []              # dicts: key, path, size, info, state, checked, msg, result
         self.by_key = {}
         self.scan = None
@@ -67,6 +69,7 @@ class MainWindow(VideosMixin, QueueMixin, HistoryMixin, SettingsMixin, UpdatesMi
         self.stackedWidget.currentChanged.connect(lambda _: self.refresh_history())
 
         self.setWindowTitle(tr("Gestor multimedia"))
+        self.refresh_savings()
         self.setAcceptDrops(True)
         self.setWindowIcon(QIcon(resource(os.path.join("assets", "icon.ico") if os.name == "nt" else os.path.join("assets", "icon.png"))))
         self.resize(1240, 780)
@@ -92,6 +95,20 @@ class MainWindow(VideosMixin, QueueMixin, HistoryMixin, SettingsMixin, UpdatesMi
                 self.settings["folder"] = folders[0]
         self.history.save()
         self.save_settings()
+
+    def record_saving(self, kind, original, new):
+        self.savings.add(kind, original, new)
+        self.refresh_savings()
+
+    def refresh_savings(self):
+        b = {k: E.human_size(v) for k, v in self.savings.bytes.items()}
+        text = tr("{size} ahorrados", size=E.human_size(self.savings.total()))
+        tip = tr("Espacio ahorrado desde que usas la app\nVídeos: {videos}\nImágenes: {images}\nAudio: {audio}",
+                 videos=b["videos"], images=b["images"], audio=b["audio"])
+        for badge in self.saved_badges:
+            badge.label.setText(text)
+            badge.setToolTip(tip)
+            badge.setVisible(self.savings.total() > 0)
 
     def save_settings(self):
         E.save_json(E.SETTINGS_FILE, self.settings)

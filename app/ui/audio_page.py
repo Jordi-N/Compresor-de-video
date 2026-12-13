@@ -3,12 +3,12 @@ import os
 from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QFileDialog, QHeaderView, QAbstractItemView
 from qfluentwidgets import (CheckBox, FluentIcon as FIF, TableWidget, PushButton, PrimaryPushButton, LineEdit, SwitchButton,
-                            ComboBox, TitleLabel, BodyLabel, StrongBodyLabel, SimpleCardWidget, FlowLayout)
+                            ComboBox, BodyLabel, StrongBodyLabel, SimpleCardWidget, FlowLayout)
 
 from app import core as E
 from app.core import audio as A
 from app.i18n import tr
-from .common import bar_item, item, table_card
+from .common import bar_item, item, table_card, title_row
 from .threads import ScanThread
 
 
@@ -71,7 +71,7 @@ class AudioPage(QWidget):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(36, 28, 36, 24)
         lay.setSpacing(14)
-        lay.addWidget(TitleLabel(tr("Audio")))
+        lay.addLayout(title_row(tr("Audio"), win.saved_badges))
 
         card = SimpleCardWidget()
         h = QHBoxLayout(card)
@@ -326,6 +326,7 @@ class AudioPage(QWidget):
             text = tr("No ahorra espacio (sin cambios)")
         elif self.run_mode == "compress":
             self.saved += res["original"] - res["nuevo"]
+            self.win.record_saving("audio", res["original"], res["nuevo"])
             text = f"{E.human_size(res['nuevo'])}  (−{(1 - res['nuevo'] / res['original']) * 100:.0f}%)"
             r.update(path=res["path"], size=res["nuevo"], **audio_info(res["path"]))
         else:

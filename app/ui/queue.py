@@ -154,6 +154,8 @@ class QueueMixin:
                  tracks=None, info=E.probe(res["path"]))     # los índices de pista ya no valen
         if res["result"] in ("ok", "sin_ganancia"):
             self.saved_bytes += res["original"] - res["nuevo"]
+        if res["result"] == "ok":
+            self.record_saving("videos", res["original"], res["nuevo"])
         self.paint_row(r)
         self.queue_done += 1
         self.next_job()

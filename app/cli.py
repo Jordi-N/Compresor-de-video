@@ -95,6 +95,7 @@ def cmd_videos(a, s):
         print(tr("No hay vídeos pendientes."))
         return 0
     chain = E.detect_encoders(s["encoder"], s["codec"]) if s["compress"] and not a.web else []
+    savings = E.Savings(history.items)
     errors = 0
     for n, f in enumerate(files, 1):
         print(f"[{n}/{len(files)}] {os.path.basename(f)} ({E.human_size(os.path.getsize(f))})")
@@ -105,6 +106,8 @@ def cmd_videos(a, s):
         if res is None:
             errors += 1
             continue
+        if res["result"] == "ok":
+            savings.add("videos", res["original"], res["nuevo"])
         if res["result"] in ("ok", "sin_ganancia"):
             history.add(res["path"], original=res["original"], nuevo=res["nuevo"], encoder=res["encoder"],
                         resultado=res["result"], antes=os.path.basename(f), etiquetas=res.get("tags", ""))
@@ -115,6 +118,7 @@ def cmd_videos(a, s):
 
 def cmd_images(a, s):
     files = files_of(a.path, a.recursive, E.IMAGE_EXTENSIONS)
+    savings = E.Savings(E.History().items)
     errors = saved = 0
     for f in files:
         try:
@@ -124,7 +128,9 @@ def cmd_images(a, s):
             print(tr("{name}: error: {error}", name=os.path.basename(f), error=ex))
             errors += 1
             continue
-        saved += res["original"] - res["nuevo"] if res["result"] == "ok" else 0
+        if res["result"] == "ok":
+            saved += res["original"] - res["nuevo"]
+            savings.add("images", res["original"], res["nuevo"])
         print(f"{os.path.basename(f)}: {res['result']} {E.human_size(res['original'])} -> {E.human_size(res['nuevo'])}")
     print(tr("{n} imágenes, {size} ahorrados.", n=len(files), size=E.human_size(saved)))
     return 1 if errors else 0

@@ -2,19 +2,19 @@
 import os
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QHBoxLayout, QFileDialog, QHeaderView, QTableWidgetItem, QAbstractItemView
-from qfluentwidgets import (FluentIcon as FIF, TableWidget, PushButton, TitleLabel, BodyLabel, StrongBodyLabel)
+from qfluentwidgets import (FluentIcon as FIF, TableWidget, PushButton, BodyLabel, StrongBodyLabel)
 
 from app import core as E
 from app.i18n import tr
 from .common import ORIGIN_LABEL, ST_DONE, ST_PEND
-from .common import item, page, table_card
+from .common import item, page, table_card, title_row
 
 
 class HistoryMixin:
     # ------------------------------------------------------------------ historial
     def build_history_page(self):
         self.history_page, lay = page("history")
-        lay.addWidget(TitleLabel(tr("Historial")))
+        lay.addLayout(title_row(tr("Historial"), self.saved_badges))
         d = BodyLabel(tr("Los vídeos de esta lista no se vuelven a comprimir, aunque escanees de nuevo. "
                          "Quita una para que vuelva a quedar pendiente."))
         d.setWordWrap(True)
@@ -49,13 +49,10 @@ class HistoryMixin:
         items = sorted(((k, h) for k, h in self.history.items.items() if not h.get("alias")),
                        key=lambda kv: kv[1].get("fecha", ""), reverse=True)
         self.hist.setRowCount(len(items))
-        saved = 0
         R = Qt.AlignRight | Qt.AlignVCenter
         for i, (k, h) in enumerate(items):
             o, n = h.get("original"), h.get("nuevo")
             pct = f"−{(1 - n / o) * 100:.0f}%" if o and n and h.get("resultado") == "ok" else ""
-            if o and n and h.get("resultado") == "ok":
-                saved += o - n
             name = QTableWidgetItem(os.path.basename(h.get("ruta", k)))
             name.setData(Qt.UserRole, k)
             name.setToolTip(h.get("ruta", k))
@@ -66,7 +63,7 @@ class HistoryMixin:
             self.hist.setItem(i, 4, item(pct, R))
             enc = h.get("encoder") or ORIGIN_LABEL.get(h.get("origen", ""), h.get("origen", ""))
             self.hist.setItem(i, 5, item(enc + (" · Dolby Vision" if h.get("dolby") else "")))
-        self.hist_total.setText(tr("{n} vídeos · {size} ahorrados en total", n=len(items), size=E.human_size(saved)))
+        self.hist_total.setText(tr("{n} vídeos · {size} ahorrados en total", n=len(items), size=E.human_size(E.history_saved(self.history.items))))
 
     def remove_history(self):
         keys = {self.hist.item(i.row(), 0).data(Qt.UserRole) for i in self.hist.selectedIndexes()}

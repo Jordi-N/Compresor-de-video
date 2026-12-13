@@ -2,6 +2,9 @@
 
 # Registro de cambios
 
+# 2.1.0
+- Junto al título de cada página se ve el espacio ahorrado desde que usas la app; al pasar el ratón, separado en vídeos, imágenes y audio. Cuenta lo que se reemplaza por un archivo más pequeño (las copias web y las conversiones a un archivo nuevo no ahorran) y no baja si quitas un vídeo del historial. Empieza con lo que ya ahorraron los vídeos del historial
+
 # 2.0.1
 - El repositorio pasa a llamarse Gestor-multimedia. La app busca las actualizaciones ahí, y el instalador y el README enlazan a él. Los enlaces con el nombre antiguo siguen redirigiendo
 

@@ -148,6 +148,7 @@ iscc /DVersion=X.Y.Z packaging\windows\gestor-multimedia.iss     # Windows insta
 |---|---|---|
 | History | `%APPDATA%\GestorMultimedia\historial.json` | `~/.config/gestor-multimedia/historial.json` |
 | Settings | `%APPDATA%\GestorMultimedia\ajustes.json` | `~/.config/gestor-multimedia/ajustes.json` |
+| Space saved | `%APPDATA%\GestorMultimedia\ahorro.json` | `~/.config/gestor-multimedia/ahorro.json` |
 
 The history is keyed by file path. Compressed files also carry the comment `multimedia-utils-py`, the same marker the old script wrote, so they are recognised even without the history. The old script's `multimedia_utils.json` can be imported from the **History** page.
 

@@ -4,13 +4,13 @@ from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QFileDialog, QHeaderView, QAbstractItemView
 from qfluentwidgets import (CheckBox, FluentIcon as FIF, TableWidget, PushButton, PrimaryPushButton, LineEdit, SwitchButton,
-                            ComboBox, TitleLabel, BodyLabel, StrongBodyLabel, SimpleCardWidget, FlowLayout,
+                            ComboBox, BodyLabel, StrongBodyLabel, SimpleCardWidget, FlowLayout,
                             DoubleSpinBox, ColorPickerButton)
 
 from app import core as E
 from app.core import animations as AN
 from app.i18n import tr
-from .common import bar_item, item, table_card
+from .common import bar_item, item, table_card, title_row
 from .threads import ScanThread
 
 
@@ -87,7 +87,7 @@ class AnimationsPage(QWidget):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(36, 28, 36, 24)
         lay.setSpacing(14)
-        lay.addWidget(TitleLabel(tr("Animaciones")))
+        lay.addLayout(title_row(tr("Animaciones"), win.saved_badges))
 
         card = SimpleCardWidget()
         h = QHBoxLayout(card)

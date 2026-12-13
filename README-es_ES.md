@@ -148,6 +148,7 @@ iscc /DVersion=X.Y.Z packaging\windows\gestor-multimedia.iss     # instalador de
 |---|---|---|
 | Historial | `%APPDATA%\GestorMultimedia\historial.json` | `~/.config/gestor-multimedia/historial.json` |
 | Ajustes | `%APPDATA%\GestorMultimedia\ajustes.json` | `~/.config/gestor-multimedia/ajustes.json` |
+| Espacio ahorrado | `%APPDATA%\GestorMultimedia\ahorro.json` | `~/.config/gestor-multimedia/ahorro.json` |
 
 El historial usa la ruta del archivo como clave. Los archivos comprimidos llevan además el comentario `multimedia-utils-py`, la misma marca que ponía el script antiguo, así que se reconocen aunque no estén en el historial. El `multimedia_utils.json` del script antiguo se importa desde la página **Historial**.
 
