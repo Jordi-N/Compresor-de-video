@@ -2,6 +2,9 @@
 
 # Registro de cambios
 
+# 2.0.1
+- El repositorio pasa a llamarse Gestor-multimedia. La app busca las actualizaciones ahí, y el instalador y el README enlazan a él. Los enlaces con el nombre antiguo siguen redirigiendo
+
 # 2.0.0
 - La app pasa a llamarse «Gestor multimedia», porque además de comprimir trata imágenes y pistas. Estrena icono «GM». El historial y los ajustes pasan solos a la nueva carpeta de datos al abrirla, y el instalador de Linux quita la entrada antigua «Compresor de vídeo»
 - Nueva página «Imágenes»: comprime fotos JPEG, PNG, WebP y TIFF hasta la resolución máxima que elijas (de 720p a 8K, u original), conservando los datos EXIF, el perfil de color y la fecha del archivo. Una foto solo se reemplaza si ahorra al menos un 10 % (ajustable), así que comprimirla dos veces no la degrada

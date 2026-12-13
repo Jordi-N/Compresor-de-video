@@ -2,6 +2,9 @@ English · [Español](CHANGELOG-es_ES.md)
 
 # Changelog
 
+# 2.0.1
+- The repository is now called Gestor-multimedia. The app looks for updates there, and the installer and README link to it. Links to the old name still redirect
+
 # 2.0.0
 - The app is now called «Media Manager» («Gestor multimedia» in Spanish), since it also handles images and tracks. It has a new «GM» icon. Your history and settings move to the new data folder on first start, and the Linux installer removes the old «Compresor de vídeo» entry
 - New "Images" page: compresses JPEG, PNG, WebP and TIFF photos down to a maximum resolution you pick (720p to 8K, or original), keeping EXIF data, color profile and file date. A photo is replaced only if it saves at least 10 % (adjustable), so compressing twice does not degrade it
