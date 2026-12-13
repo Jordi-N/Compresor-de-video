@@ -4,7 +4,7 @@ import subprocess
 
 import pytest
 
-import engine as E
+from app import core as E
 
 pytestmark = pytest.mark.skipif(not (E.FFMPEG and E.FFPROBE), reason="ffmpeg no está instalado")
 
@@ -82,3 +82,36 @@ def test_fix_in_place_without_compressing(tmp_path):
     a = [s for s in d["streams"] if s["codec_type"] == "audio"]
     assert [s["disposition"]["default"] for s in a] == [0, 1, 0]
     assert abs(movie.stat().st_size - size) < 64 * 1024     # solo cambian etiquetas, no el vídeo
+
+
+def test_remux_removes_and_reorders_without_compressing(tmp_path):
+    movie = tmp_path / "Serie 1x01.mp4"
+    make_movie(tmp_path / "base.mkv")
+    subprocess.run([E.FFMPEG, "-v", "error", "-i", str(tmp_path / "base.mkv"), "-map", "0", "-c", "copy",
+                    "-c:s", "mov_text", str(movie)], check=True)
+    (tmp_path / "base.mkv").unlink()
+    video_before = [s for s in streams(movie)["streams"] if s["codec_type"] == "video"][0]["codec_name"]
+    settings = dict(E.DEFAULT_SETTINGS, compress=False, tracks={"a": [1, 2], "s": []})
+    res = E.Compressor(str(movie), settings, ["cpu"], E.probe(str(movie)), lambda *a: None, lambda t: None).run()
+
+    assert res["result"] == "remux"
+    out = tmp_path / "Serie 1x01.mkv"
+    assert sorted(p.name for p in tmp_path.iterdir()) == [out.name]      # convertido a MKV, sin temporales
+    d = streams(out)
+    assert [s for s in d["streams"] if s["codec_type"] == "video"][0]["codec_name"] == video_before
+    a = [s for s in d["streams"] if s["codec_type"] == "audio"]
+    assert [s["tags"]["language"] for s in a] == ["spa", "eng"]            # MP4 no guarda títulos de pista
+    assert [s["disposition"]["default"] for s in a] == [1, 0]
+    assert not [s for s in d["streams"] if s["codec_type"] == "subtitle"]
+    assert E.probe(str(out))["comment"] != E.MARKER                     # no cuenta como comprimida
+
+
+@pytest.mark.skipif(not E.MKVPROPEDIT, reason="mkvpropedit no está instalado")
+def test_tags_only_on_mkv_is_in_place(tmp_path):
+    movie = tmp_path / "Peli.mkv"
+    make_movie(movie)
+    settings = dict(E.DEFAULT_SETTINGS, compress=False)
+    res = E.Compressor(str(movie), settings, ["cpu"], E.probe(str(movie)), lambda *a: None, lambda t: None).run()
+    assert res["result"] == "etiquetas"
+    a = [s for s in streams(movie)["streams"] if s["codec_type"] == "audio"]
+    assert [s["disposition"]["default"] for s in a] == [0, 1, 0]

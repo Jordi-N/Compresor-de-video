@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Media Manager
+Name[es]=Gestor multimedia
+GenericName=Media Manager
+GenericName[es]=Gestor multimedia
+Comment=Compress videos and images without visible quality loss and edit their tracks
+Comment[es]=Comprime vídeos e imágenes sin perder calidad visible y edita sus pistas
+Exec=gestor-multimedia
+Icon=gestor-multimedia
+Terminal=false
+Categories=AudioVideo;Video;Graphics;
+Keywords=video;imagen;ffmpeg;hevc;h265;compresor;peliculas;series;pistas;dolby;
+StartupWMClass=gestor-multimedia

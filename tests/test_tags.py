@@ -1,7 +1,7 @@
 """Pruebas de la limpieza de títulos/pistas y de la elección del audio en castellano."""
 import pytest
 
-import engine as E
+from app import core as E
 
 
 @pytest.mark.parametrize("raw, clean", [
@@ -44,3 +44,67 @@ def best(audios):
 ])
 def test_castellano_choice(audios, expected):
     assert best(audios) == expected
+
+
+@pytest.mark.parametrize("lang, name, variant", [
+    ("spa", "Castellano AC3", "castellano"),
+    ("spa", "", "español"),                 # puede ser latino mal etiquetado: no se da por castellano
+    ("spa", "Latino/Castellano", "español"),
+    ("lat", "", "latino"),
+    ("spa", "Español Latino", "latino"),
+    ("spa", "[Latino]", "latino"),
+    ("es-419", "Spanish", "latino"),
+    ("eng", "English", ""),
+    ("jpn", "[Japonés] v1", ""),
+    ("", "Surround", ""),
+])
+def test_spanish_variant(lang, name, variant):
+    assert E.spanish_variant(lang, name) == variant
+
+
+def streams():
+    def st(t, ff, lang="", name="", default=False):
+        return {"t": t, "ff": ff, "mkv": ff + 1, "lang": lang, "name": name, "default": default,
+                "variant": E.spanish_variant(lang, name)}
+    return [st("v", 0),
+            st("a", 0, "spa", "Español Latino", True), st("a", 1, "spa", "Castellano [www.newpct.com]"),
+            st("a", 2, "eng", "English"),
+            st("s", 0, "spa", "Forzados"), st("s", 1, "eng", "English"), st("s", 2, "lat", "Latino")]
+
+
+def kept(plan, t):
+    return [(s["ff"], ch.get("default")) for s, ch in plan["streams"] if s["t"] == t]
+
+
+def test_plan_keeps_everything_by_default():
+    plan = E.build_plan(streams())
+    assert not plan["layout"]
+    assert kept(plan, "a") == [(0, False), (1, True), (2, None)]
+    assert [s["ff"] for s, _ in plan["streams"] if s["t"] == "s"] == [0, 1, 2]
+
+
+def test_plan_filters_spanish_and_castellano():
+    plan = E.build_plan(streams(), audio_keep="castellano", subs_keep="spanish")
+    assert plan["layout"] and plan["removed"] == {"a": 2, "s": 1}
+    assert kept(plan, "a") == [(1, True)]
+    assert [s["ff"] for s, _ in plan["streams"] if s["t"] == "s"] == [0, 2]
+
+
+def test_plan_never_leaves_video_without_audio():
+    plan = E.build_plan([s for s in streams() if s["ff"] == 2 or s["t"] != "a"], audio_keep="spanish")
+    assert [s["ff"] for s, _ in plan["streams"] if s["t"] == "a"] == [2]
+    assert E.build_plan(streams(), order={"a": [], "s": []})["count"]["a"] == 3
+
+
+def test_plan_manual_order_makes_first_audio_default():
+    plan = E.build_plan(streams(), order={"a": [2, 0], "s": [1]})
+    assert kept(plan, "a") == [(2, True), (0, False)]
+    assert plan["removed"] == {"a": 1, "s": 2}
+    args = E.plan_ffmpeg_args(plan)
+    assert args[:8] == ["-map", "0:v?", "-map", "0:a:2", "-map", "0:a:0", "-map", "0:s:1"]
+    assert "-disposition:a:0" in args and args[args.index("-disposition:a:0") + 1] == "+default"
+
+
+def test_plan_sets_a_default_when_the_default_was_removed():
+    plan = E.build_plan(streams(), default_es=False, audio_keep="castellano")
+    assert kept(plan, "a") == [(1, True)]

@@ -1,15 +1,50 @@
 name: Release
 
+# Publica una release cuando un commit a main sube __version__ en app/__init__.py.
+# No hace nada si la etiqueta vX.Y.Z ya existe. Las notas salen de CHANGELOG.md y CHANGELOG-es_ES.md.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths: [app/__init__.py]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      publish: ${{ steps.v.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Leer la versión
+        id: v
+        run: |
+          version=$(python -c "import app; print(app.__version__)")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Versión no válida: '$version'"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git tag --list "v$version" | grep -q .; then
+            echo "La etiqueta v$version ya existe: no hay release nueva."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            python scripts/release_notes.py "$version" > /dev/null   # falla si falta el changelog
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
   windows:
+    needs: version
+    if: needs.version.outputs.publish == 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,18 +53,32 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
       - run: python scripts/get_tools.py
-      - run: pyinstaller --noconfirm packaging/compresor-video.spec
-      - name: Empaquetar
+      - run: python -m pytest -q tests
+      - run: pyinstaller --noconfirm packaging/gestor-multimedia.spec
+      - name: Portable
         shell: pwsh
         run: |
-          Copy-Item LICENSE, README.md "dist/Compresor de video/"
-          Compress-Archive -Path "dist/Compresor de video" -DestinationPath "compresor-video-windows-x64.zip"
+          Copy-Item LICENSE, README.md, README-es_ES.md "dist/Gestor multimedia/"
+          Compress-Archive -Path "dist/Gestor multimedia" `
+            -DestinationPath "dist/gestor-multimedia-${{ needs.version.outputs.version }}-windows-x64-portable.zip"
+      - name: Instalador
+        shell: pwsh
+        run: |
+          # Versión fija: el compilador decide el .exe que se publica.
+          choco install innosetup --version 6.7.1 -y --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DVersion=${{ needs.version.outputs.version }} packaging\windows\gestor-multimedia.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
           name: windows
-          path: compresor-video-windows-x64.zip
+          path: |
+            dist/*-portable.zip
+            dist/*-setup.exe
 
   linux:
+    needs: version
+    if: needs.version.outputs.publish == 'true'
     runs-on: ubuntu-22.04   # glibc antigua = funciona en más distros
     steps:
       - uses: actions/checkout@v4
@@ -38,31 +87,37 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
       - run: python scripts/get_tools.py
-      - run: pyinstaller --noconfirm packaging/compresor-video.spec
-      - name: Empaquetar
+      - run: pyinstaller --noconfirm packaging/gestor-multimedia.spec
+      - name: Portable (con install.sh para instalarla)
         run: |
-          mkdir -p pkg/compresor-video-linux-x64
-          cp -r dist/compresor-video pkg/compresor-video-linux-x64/
-          cp packaging/linux/install.sh packaging/linux/compresor-video.desktop assets/icon.png LICENSE README.md \
-             pkg/compresor-video-linux-x64/
-          chmod +x pkg/compresor-video-linux-x64/install.sh
-          tar -C pkg -czf compresor-video-linux-x64.tar.gz compresor-video-linux-x64
+          name=gestor-multimedia-${{ needs.version.outputs.version }}-linux-x64-portable
+          mkdir -p "pkg/$name"
+          cp -r dist/gestor-multimedia "pkg/$name/"
+          cp packaging/linux/install.sh packaging/linux/gestor-multimedia.desktop assets/icon.png LICENSE README.md \
+             README-es_ES.md "pkg/$name/"
+          chmod +x "pkg/$name/install.sh"
+          tar -C pkg -czf "$name.tar.gz" "$name"
       - uses: actions/upload-artifact@v4
         with:
           name: linux
-          path: compresor-video-linux-x64.tar.gz
+          path: gestor-multimedia-*-linux-x64-portable.tar.gz
 
   publish:
-    if: startsWith(github.ref, 'refs/tags/')
-    needs: [windows, linux]
+    needs: [version, windows, linux]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
+          path: out
           merge-multiple: true
-      - name: Publicar release
+      - name: Publicar
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" --title "${GITHUB_REF_NAME}" \
-            --generate-notes compresor-video-windows-x64.zip compresor-video-linux-x64.tar.gz
+          python scripts/release_notes.py "$VERSION" > notes.md
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v$VERSION" \
+            --notes-file notes.md out/*

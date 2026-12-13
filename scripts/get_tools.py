@@ -47,7 +47,7 @@ TOOLS = {
 
 def fetch(url):
     print(f"  descargando {url}")
-    req = urllib.request.Request(url, headers={"User-Agent": "compresor-video"})
+    req = urllib.request.Request(url, headers={"User-Agent": "gestor-multimedia"})
     with urllib.request.urlopen(req, timeout=300) as r:
         return r.read()
 

@@ -1,12 +1,12 @@
 # -*- mode: python ; coding: utf-8 -*-
-# Construir:  pyinstaller --noconfirm packaging/compresor-video.spec
+# Construir:  pyinstaller --noconfirm packaging/gestor-multimedia.spec
 # Antes:      python scripts/get_tools.py   (mete ffmpeg / dovi_tool / MKVToolNix en ./herramientas)
 import os
 import sys
 
 ROOT = os.path.abspath(os.path.join(SPECPATH, ".."))
 WIN = sys.platform == "win32"
-NAME = "Compresor de video" if WIN else "compresor-video"
+NAME = "Gestor multimedia" if WIN else "gestor-multimedia"
 
 binaries, datas = [], [(os.path.join(ROOT, "assets"), "assets")]
 tools = os.path.join(ROOT, "herramientas")
@@ -36,4 +36,8 @@ exe = EXE(
     upx=False,
     icon=os.path.join(ROOT, "assets", "icon.ico") if WIN else None,
 )
-coll = COLLECT(exe, a.binaries, a.datas, upx=False, name=NAME)
+# Windows: un .exe de ventana no escribe en la consola, así que la CLI va en otro .exe de consola.
+# En Linux el mismo binario sirve para las dos cosas.
+extra = [EXE(pyz, a.scripts, [], exclude_binaries=True, name="gestor-multimedia-cli", console=True, upx=False,
+             icon=os.path.join(ROOT, "assets", "icon.ico"))] if WIN else []
+coll = COLLECT(exe, *extra, a.binaries, a.datas, upx=False, name=NAME)
